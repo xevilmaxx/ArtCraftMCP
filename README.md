@@ -7,13 +7,13 @@
 [![Config](https://img.shields.io/badge/config-1--tab_indent-green)]()
 [![Servers](https://img.shields.io/badge/servers-19_in_template-brightgreen)]()
 
-**New here?** Install in under a minute: double-click `install-opencode-config.bat`, then run `opencode mcp list`. Every app installed on your machine should show green (17 here: 16 ArtCraft + blender). Entries for apps you don't have installed show `failed: system cannot find the path specified` — install the app or delete its block. Details in [troubleshooting](#troubleshooting).
+**New here?** Install in under a minute: double-click `install-opencode-config.bat`, then run `opencode mcp list`. Every app installed on your machine shows green (`✓ connected`, 16 here). Apps you don't have installed stay in the config but show `○ disabled` — no red failures. Install one and re-run the installer to enable it. Details in [troubleshooting](#troubleshooting).
 
 ---
 
 ## What this is
 
-OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `opencode.json` covering **all 19 suite apps** as OpenCode tools, plus a one-click installer that discovers which ones exist on your machine and merges only those into your personal config.
+OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `opencode.json` covering **all 19 suite apps** as OpenCode tools, plus a one-click installer that merges all of them into your personal config, enabling the ones installed on your machine and keeping the rest as `disabled: true`.
 
 **Install — from template to your machine:**
 
@@ -21,8 +21,8 @@ OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraf
 flowchart TB
     TPL["opencode.json\nall 19 suite apps, 1-tab\n'.' roots, no usernames"]
     BAT["install-opencode-config.bat"]
-    PS1["merge-opencode-config.ps1\ninstall present exes, skip missing\nkeep blender + models, .bak first"]
-    GLB["global opencode.json\ninstalled servers merged\n16 of 19 on this machine"]
+    PS1["merge-opencode-config.ps1\nenable present exes, disable missing\nkeep blender + models, .bak first"]
+    GLB["global opencode.json\n16 enabled + 3 disabled\n19 entries on this machine"]
     TPL --> PS1
     BAT --> PS1
     PS1 --> GLB
@@ -51,7 +51,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     L["opencode mcp list"] --> OK["connected\nserver is up"]
-    L --> MISS["failed: cannot find path\napp not installed"]
+    L --> MISS["disabled\napp not installed yet"]
     L --> FLAG["failed: unknown option\nwrong flags for that CLI"]
 ```
 
@@ -65,7 +65,7 @@ In short: **OpenCode finds your apps** — not the other way around. Each entry 
 | ---- | ------------ |
 | `opencode.json` | The portable template — all 19 ArtCraft servers, each with its own sandbox flags, `"."` roots, no hardcoded username. |
 | `install-opencode-config.bat` | One-click installer. Discovers installed apps, merges them into your global config, backs it up first, then relaunches OpenCode. |
-| `merge-opencode-config.ps1` | The merge engine behind the `.bat`. Installs only servers whose exe exists on disk, skips the rest, keeps everything else you already had. |
+| `merge-opencode-config.ps1` | The merge engine behind the `.bat`. Enables servers whose exe exists on disk, keeps the rest in config with `disabled: true`, keeps everything else you already had. |
 
 All JSON in this repo uses **1-tab indentation** as standard — including everything the merger writes.
 
@@ -76,15 +76,17 @@ All JSON in this repo uses **1-tab indentation** as standard — including every
 ### Option A — one click (recommended)
 
 1. Double-click **`install-opencode-config.bat`**.
-2. It backs up your current global config (`opencode.json.<date>.bak`), discovers which suite exes exist (16 of 19 on this machine), merges those in, and restarts OpenCode.
-3. Run `opencode mcp list` — every installed app should be green:
+2. It backs up your current global config (`opencode.json.<date>.bak`), merges all 19 entries in, enabling the ones whose exe exists (16 of 19 here) and marking the others `disabled: true`, then restarts OpenCode.
+3. Run `opencode mcp list` — every installed app should be green, the rest disabled:
 
 ```text
 ✓ anicraft       connected
-✓ blender        connected
+○ cadcraft       disabled
 ✓ craftanything  connected
 ✓ deckcraft      connected
+○ designcraft    disabled
 ✓ effectcraft    connected
+○ figcraft       disabled
 ✓ filmcraft      connected
 ✓ gridcraft      connected
 ✓ lightcraft      connected
@@ -99,7 +101,7 @@ All JSON in this repo uses **1-tab indentation** as standard — including every
 ✓ wordcraft      connected
 ```
 
-Your existing setup is safe: the merger **keeps** entries it doesn't know about (like `blender`) and your `model` / `small_model` choices. It only adds or refreshes ArtCraft servers whose exe is actually installed — the rest are reported as skipped and left untouched. Servers for apps you never installed show `✗ failed: system cannot find the path specified`; either install the app or delete its block from your copy.
+Your existing setup is safe: the merger **keeps** entries it doesn't know about (like `blender`) and your `model` / `small_model` choices. It adds or refreshes all ArtCraft servers; apps whose exe isn't installed stay in the config with `disabled: true`, so OpenCode shows `○ disabled` instead of trying to launch a missing exe. Install one of those apps and re-run the installer: it clears the flag and the server connects. If you launch OpenCode from inside this repo, the project `opencode.json` wins — delete that app's `disabled: true` line there too after installing it.
 
 ### Option B — per project
 
@@ -117,7 +119,7 @@ opencode mcp list
 ## Prerequisites
 
 - **OpenCode installed and on `PATH`.** Check with `opencode --version` in a fresh terminal. If it works there but not in your editor, **restart the editor** so it picks up the new `PATH`.
-- **ArtCraft apps installed** under `C:\Program Files\<App>\`. The template covers all 19 suite apps; on this machine `CADCraft`, `DesignCraft` and `FigCraft` aren't installed, so the installer skips those three entries. AniCraft ships inside the suite folder (`C:\Program Files\ArtCraft\AniCraft\`) rather than in its own `C:\Program Files\AniCraft\` — the installer looks in both and rewrites the path to whichever exists.
+- **ArtCraft apps installed** under `C:\Program Files\<App>\`. The template covers all 19 suite apps; on this machine `CADCraft`, `DesignCraft` and `FigCraft` aren't installed, so the installer keeps those three entries but marks them `disabled: true`. AniCraft ships inside the suite folder (`C:\Program Files\ArtCraft\AniCraft\`) rather than in its own `C:\Program Files\AniCraft\` — the installer looks in both and rewrites the path to whichever exists.
 - **Windows.** Your global config lives at `%USERPROFILE%\.config\opencode\opencode.json`.
 
 ---
@@ -148,7 +150,7 @@ Every ArtCraft CLI exposes `mcp`, but each one guards file access with **differe
 | figcraft | `mcp --automation-read-root . --automation-write-root .` | guessed, unverified — app not installed here |
 | anicraft | `mcp` | bare — no root flags exist; it reads and writes the paths the agent names, with your own permissions |
 
-If you install one of those three, confirm its flags first with `"C:\Program Files\<App>\<cli>.exe" mcp --help` and correct the template if they differ — then re-run the installer. (`solvecraft-cli.exe` exists on disk but prints "deprecated, use solidcraft-cli", so it has no entry.)
+Those three are kept in the template with `"disabled": true` until installed. If you install one, confirm its flags first with `"C:\Program Files\<App>\<cli>.exe" mcp --help`, correct the template if they differ, remove its `disabled: true` line (the project config overrides the global one when you launch from this folder) — then re-run the installer to clear the flag in your global config too. (`solvecraft-cli.exe` exists on disk but prints "deprecated, use solidcraft-cli", so it has no entry.)
 
 Two layout notes for AniCraft: its CLI lives in the suite folder (`C:\Program Files\ArtCraft\AniCraft\anicraft-cli.exe`), not in a `C:\Program Files\AniCraft\` of its own, and the installer rewrites the entry to whichever of the two paths it finds. Its server also takes an optional document argument — `mcp` opens an empty one, `mcp --sample` opens the bundled sample, `mcp scene.anicraft` opens yours — so the template stays on the bare `mcp`.
 
@@ -260,9 +262,9 @@ opencode mcp list
 </details>
 
 <details>
-<summary><strong><code>✗ failed: The system cannot find the path specified</code></strong></summary>
+<summary><strong><code>○ disabled</code> (or <code>✗ failed: The system cannot find the path specified</code>)</strong></summary>
 
-That app isn't installed where the template expects (`C:\Program Files\<App>\<cli>.exe`). This is normal for `cadcraft`, `designcraft` and `figcraft` on machines without them — and for any app when you run `opencode mcp list` from inside this repo (the repo template itself lists all 19 as project config). Either install the missing app or delete its block from your copy of `opencode.json`. For AniCraft, check the suite folder too: the CLI is at `C:\Program Files\ArtCraft\AniCraft\anicraft-cli.exe`, and the installer relocates the entry automatically if only that path exists.
+`○ disabled` means the app isn't installed where the template expects (`C:\Program Files\<App>\<cli>.exe`) — normal for `cadcraft`, `designcraft` and `figcraft` on machines without them. The entry stays in the config, ready to enable by installing the app and re-running the installer (and removing its `disabled: true` line from this repo's `opencode.json` if you launch OpenCode from here). If you still see `✗ failed` instead, your config predates the change: re-run the installer to add the flags. For AniCraft, check the suite folder too: the CLI is at `C:\Program Files\ArtCraft\AniCraft\anicraft-cli.exe`, and the installer relocates the entry automatically if only that path exists.
 
 </details>
 
@@ -279,4 +281,4 @@ That was the old installer, which **overwrote** the global file. The current one
 
 - OpenCode config & precedence (`~/.config/opencode/opencode.json`, project `opencode.json`, `OPENCODE_CONFIG` overrides) — [opencode.ai/docs/config](https://opencode.ai/docs/config/)
 - MCP servers (`type: local` + `command`, optional `cwd` / `environment` / `timeout`) — [opencode.ai/docs/mcp-servers](https://opencode.ai/docs/mcp-servers/)
-- The `--allow-path`-everywhere claim from an earlier AI troubleshooting thread is **wrong** — 16 of the 19 [matrix](#compatibility-matrix) entries were verified exe-by-exe (the other 3 use the most common flag family as a guess), and `opencode mcp list` reports every installed server connected.
+- The `--allow-path`-everywhere claim from an earlier AI troubleshooting thread is **wrong** — 16 of the 19 [matrix](#compatibility-matrix) entries were verified exe-by-exe (the other 3 use the most common flag family as a guess), and `opencode mcp list` reports every installed server connected and the 3 uninstalled ones disabled.

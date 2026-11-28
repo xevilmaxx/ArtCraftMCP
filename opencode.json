@@ -158,7 +158,8 @@
 					".",
 					"--automation-write-root",
 					"."
-				]
+				],
+				"disabled": true
 			},
 			"designcraft": {
 				"type": "local",
@@ -169,7 +170,8 @@
 					".",
 					"--automation-write-root",
 					"."
-				]
+				],
+				"disabled": true
 			},
 			"figcraft": {
 				"type": "local",
@@ -180,7 +182,8 @@
 					".",
 					"--automation-write-root",
 					"."
-				]
+				],
+				"disabled": true
 			},
 			"anicraft": {
 				"type": "local",

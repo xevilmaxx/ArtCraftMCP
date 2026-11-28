@@ -2,8 +2,10 @@
 # Merges the repo template (all suite ArtCraft MCP servers) into the user's global
 # opencode.json WITHOUT deleting anything the user already has
 # (e.g. a "blender" server, "model"/"small_model", plugins).
-# Discovery: only entries whose command[0] .exe exists on this machine are
-# installed; the rest are reported as skipped and left untouched.
+# Discovery: entries whose command[0] .exe exists on this machine are enabled;
+# the rest are kept in the config with "disabled": true so OpenCode does not
+# try to launch a missing exe (no more red "failed" servers in /mcps).
+# If an app is installed later, re-running this script clears "disabled".
 #
 # Usage:
 #   merge-opencode-config.ps1 -Repo <repo\opencode.json> -GlobalPath <%USERPROFILE%\.config\opencode\opencode.json>
@@ -67,10 +69,11 @@ if ($null -eq $globalObj.mcp.servers) {
   $globalObj.mcp | Add-Member -NotePropertyName 'servers' -NotePropertyValue ([pscustomobject]@{}) -Force
 }
 
-# --- discover what is installed, copy only needed servers over (add or replace) ---
+# --- discover what is installed, add or replace every repo server ---
 # A repo entry is installed when its command[0] is an .exe that exists on disk.
-# Non-exe commands (e.g. cmd /c uvx ...) cannot be checked and are always installed.
-# Missing exes are skipped (never added, never touched when already global).
+# Non-exe commands (e.g. cmd /c uvx ...) cannot be checked and are always enabled.
+# Missing exes are still added, but with "disabled": true: the entry stays in
+# the config (and visible in OpenCode's MCP panel) without a failing connection.
 # The repo template itself always keeps all suite entries.
 #
 # Some suite apps are not installed in their own "C:\Program Files\<App>\"
@@ -84,7 +87,7 @@ $altPaths = @{
   )
 }
 $installed = @()
-$skipped = @()
+$disabled = @()
 $relocated = @()
 foreach ($prop in $repoJson.mcp.servers.PSObject.Properties) {
 	$exe = $null
@@ -102,21 +105,26 @@ foreach ($prop in $repoJson.mcp.servers.PSObject.Properties) {
 			break
 		}
 	}
-	if ($null -ne $exe -and $exe -like '*.exe' -and $null -eq $resolved) {
-		$skipped += $prop.Name
-		continue
-	}
-	$entry = $prop.Value
+	# Work on a clone so the in-memory template is never mutated.
+	$entry = ($prop.Value | ConvertTo-Json -Depth 10) | ConvertFrom-Json
+	$entry.command = @($entry.command)
 	if ($null -ne $resolved -and $resolved -ne $exe) {
 		# Template points at a layout this machine does not use: keep the rest
 		# of the entry (type, environment, timeout) and swap in the found exe.
-		$entry = ($prop.Value | ConvertTo-Json -Depth 10) | ConvertFrom-Json
-		$entry.command = @($entry.command)
 		$entry.command[0] = $resolved
 		$relocated += "$($prop.Name) -> $resolved"
 	}
+	if ($null -ne $exe -and $exe -like '*.exe' -and $null -eq $resolved) {
+		# Not installed: keep the entry so it can be enabled later, but stop
+		# OpenCode from spawning a nonexistent exe (V2 field: disabled).
+		$entry | Add-Member -NotePropertyName 'disabled' -NotePropertyValue $true -Force
+		$disabled += $prop.Name
+	} else {
+		# Installed (or a non-exe command we cannot probe): make sure it runs.
+		$entry.PSObject.Properties.Remove('disabled')
+		$installed += $prop.Name
+	}
 	$globalObj.mcp.servers | Add-Member -NotePropertyName $prop.Name -NotePropertyValue $entry -Force
-	$installed += $prop.Name
 }
 
 # --- fill top-level gaps from the repo ($schema) but never clobber user's own ---
@@ -170,7 +178,7 @@ Write-Output "Installed: $($installed -join ', ')"
 if ($relocated.Count -gt 0) {
 	Write-Output "Relocated (exe found at another install path): $($relocated -join '; ')"
 }
-if ($skipped.Count -gt 0) {
-	Write-Output "Skipped (exe not found on this machine, left untouched): $($skipped -join ', ')"
+if ($disabled.Count -gt 0) {
+	Write-Output "Disabled (exe not found on this machine, entry kept in config): $($disabled -join ', ')"
 }
 exit 0
