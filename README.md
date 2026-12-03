@@ -38,11 +38,11 @@ flowchart LR
     OC -- "stdio" --> ALLOW
     OC -- "stdio" --> MAIL
     OC -- "stdio" --> BARE
-    AUTO["automation roots\nword vector photo deck\npdf effect sound\ncad design fig = guessed"] --> Files
+    AUTO["automation roots\nword vector photo deck\npdf effect sound ani\ncad design fig = guessed"] --> Files
     SHORT["short roots\ntexture material"] --> Files
     ALLOW["allow-path\nsolidcraft"] --> Files
     MAIL["files\nmailcraft --files"] --> Files
-    BARE["bare mcp\ngrid film light\ncraft-anything ani"] --> Files
+    BARE["bare mcp\ngrid film light\ncraft-anything"] --> Files
     Files["project files\n. = launch folder"] -- "tool results" --> OC
 ```
 
@@ -126,7 +126,7 @@ opencode mcp list
 
 ## Compatibility matrix
 
-Every ArtCraft CLI exposes `mcp`, but each one guards file access with **different flags**. Using the wrong flag is the #1 cause of `✗ failed` lines — 16 entries below were verified against that exe's real `mcp --help` output plus a spawn probe; the last 3 use the most common flag family as a best guess (those apps aren't installed here) and are marked accordingly.
+Every ArtCraft CLI exposes `mcp`, but each one guards file access with **different flags**. Using the wrong flag is the #1 cause of `✗ failed` lines — 16 entries below were verified against that exe's real `mcp --help` output plus a spawn probe; the 3 uninstalled apps (cadcraft, designcraft, figcraft) use the most common flag family as a best guess and are marked accordingly.
 
 | App | Command tail | Flag family |
 | --- | ------------ | ----------- |
@@ -148,11 +148,11 @@ Every ArtCraft CLI exposes `mcp`, but each one guards file access with **differe
 | cadcraft | `mcp --automation-read-root . --automation-write-root .` | guessed, unverified — app not installed here |
 | designcraft | `mcp --automation-read-root . --automation-write-root .` | guessed, unverified — app not installed here |
 | figcraft | `mcp --automation-read-root . --automation-write-root .` | guessed, unverified — app not installed here |
-| anicraft | `mcp` | bare — no root flags exist; it reads and writes the paths the agent names, with your own permissions |
+| anicraft | `mcp --automation-read-root . --automation-write-root .` | automation roots — **both required**; bare `mcp` exits with code 2 |
 
 Those three are kept in the template with `"disabled": true` until installed. If you install one, confirm its flags first with `"C:\Program Files\<App>\<cli>.exe" mcp --help`, correct the template if they differ, remove its `disabled: true` line (the project config overrides the global one when you launch from this folder) — then re-run the installer to clear the flag in your global config too. (`solvecraft-cli.exe` exists on disk but prints "deprecated, use solidcraft-cli", so it has no entry.)
 
-Two layout notes for AniCraft: its CLI lives in the suite folder (`C:\Program Files\ArtCraft\AniCraft\anicraft-cli.exe`), not in a `C:\Program Files\AniCraft\` of its own, and the installer rewrites the entry to whichever of the two paths it finds. Its server also takes an optional document argument — `mcp` opens an empty one, `mcp --sample` opens the bundled sample, `mcp scene.anicraft` opens yours — so the template stays on the bare `mcp`.
+Two layout notes for AniCraft: its CLI lives in the suite folder (`C:\Program Files\ArtCraft\AniCraft\anicraft-cli.exe`), not in a `C:\Program Files\AniCraft\` of its own, and the installer rewrites the entry to whichever of the two paths it finds. Its server also takes an optional document argument — `mcp` opens an empty one, `mcp --sample` opens the bundled sample, `mcp scene.anicraft` opens yours — but that is separate from the file roots: the template supplies both required roots and no document argument.
 
 ---
 
@@ -197,7 +197,7 @@ Each headless server is **sandboxed**: with no root flag it can't read or write 
 
 Need wider access? Replace `"."` with an absolute folder on the servers you want to widen. Prefer the smallest scope that works.
 
-**AniCraft is the exception.** Its `mcp` server has no root flags at all — there is no sandbox to widen. It reads and writes the paths the agent names, with your own permissions, so scope it by asking for work inside a project folder. The engine's own guard is the `confirm: true` that destructive commands demand before they replace a file.
+**AniCraft needs both roots too.** Its `mcp` server refuses to start without `--automation-read-root` and `--automation-write-root` (bare `mcp` exits with code 2: "the following required arguments were not provided"). The template passes `"."` for both. Read roots are repeatable; there is only one write root. As with the other apps, keep work inside the launch folder or widen that server's roots deliberately. Its own guard for destructive commands is the `confirm: true` they demand before replacing a file.
 
 ---
 
@@ -238,6 +238,13 @@ That name is a placeholder from generic docs — no such binary exists. Point `c
 <summary><strong>Every server shows <code>✗ failed … unknown option '--allow-path'</code></strong></summary>
 
 `--allow-path` is SolidCraft-only. The other CLIs reject it (craft-anything even suggests `--allow-run`, which is unrelated — it gates code execution, not folders). Fix: use this repo's `opencode.json`, which carries the per-app flags from the [matrix](#compatibility-matrix), re-run the installer, then `opencode mcp list`.
+
+</details>
+
+<details>
+<summary><strong><code>anicraft failed: the following required arguments were not provided</code></strong></summary>
+
+AniCraft's `mcp` server requires **both** `--automation-read-root` and `--automation-write-root`; a bare `mcp` exits with code 2. Older configs (including earlier versions of this template) used the bare form. Fix: use this repo's `opencode.json`, which passes both roots as `"."`, re-run the installer, then `opencode mcp list`. The optional document argument (`--sample` or a `.anicraft` file) is separate from the roots.
 
 </details>
 

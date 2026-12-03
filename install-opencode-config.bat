@@ -63,8 +63,10 @@ if errorlevel 1 (
   exit /b 2
 )
 
-rem Stop running OpenCode processes so they pick up the new config
-taskkill /F /IM opencode.exe >nul 2>&1
+rem Stop only the OpenCode CLI launched from PATH, so it re-reads the config.
+rem Do NOT use "taskkill /F /IM opencode.exe": Windows matches image names
+rem case-insensitively, so that also kills the OpenCode desktop app.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$shim = (Get-Command opencode.cmd -CommandType Application -ErrorAction SilentlyContinue).Source; $exe = $null; if ($shim) { $cand = Join-Path (Split-Path $shim) 'node_modules\@opencode\cli\bin\opencode.exe'; if (Test-Path -LiteralPath $cand) { $exe = $cand } }; if (-not $exe) { $exe = (Get-Command opencode.exe -CommandType Application -ErrorAction SilentlyContinue).Source }; if ($exe) { Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'opencode.exe' -and $_.ExecutablePath -eq $exe } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } }"
 timeout /t 2 /nobreak >nul
 
 rem Verify MCP servers are registered (non-fatal if some ArtCraft apps are not installed)

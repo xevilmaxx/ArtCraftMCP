@@ -189,7 +189,11 @@
 				"type": "local",
 				"command": [
 					"C:\\Program Files\\ArtCraft\\AniCraft\\anicraft-cli.exe",
-					"mcp"
+					"mcp",
+					"--automation-read-root",
+					".",
+					"--automation-write-root",
+					"."
 				]
 			}
 		}
