@@ -70,7 +70,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON_BIN="$(command -v python3 || command -v python || true)"
 if [ -z "$PYTHON_BIN" ]; then
   echo "ERROR: python3 not found on PATH." >&2
-  echo "Install it first (e.g. sudo apt install python3), or merge opencode.json by hand (see README)." >&2
+  echo "Install it first (e.g. sudo apt install python3), or merge sample_opencode.json by hand (see README)." >&2
   exit 1
 fi
 
@@ -132,7 +132,7 @@ if developer_builds_only:
     developer_builds = True
 
 if not repo:
-    repo = os.path.join(script_dir, "opencode.json")
+    repo = os.path.join(script_dir, "sample_opencode.json")
 if not global_path:
     config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
     global_path = os.path.join(config_home, "opencode", "opencode.json")

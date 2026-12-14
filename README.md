@@ -1,3 +1,5 @@
+<div align="center">
+
 # ArtCraftMCP
 
 > Drive your ArtCraft desktop apps with the OpenCode AI agent — over MCP.
@@ -8,22 +10,53 @@
 [![Config](https://img.shields.io/badge/config-1--tab_indent-green)]()
 [![Servers](https://img.shields.io/badge/servers-17_in_template-brightgreen)]()
 
-**New here?** Install in under a minute: double-click `install-opencode-config.bat` (Windows) or run `./install-opencode-config.sh` (Linux), then run `opencode mcp list`. Every app installed on your machine shows green (`✓ connected`, 16 here). Apps not found on your machine are simply **omitted** from your config — no placeholder entries, no red failures. Install or build one and re-run the installer to include it. The installers trust no hardcoded path: they ask the OS where each CLI actually is and rewrite the entry to match (see [How the installer finds your apps](#how-the-installer-finds-your-apps)). Building the apps yourself? `-DeveloperBuildsOnly` / `--developer-builds-only` points MCP at your cargo builds instead of the installed ones (see [Developer builds](#developer-builds-cargo-checkouts-nightly)). Details in [troubleshooting](#troubleshooting).
+<img src="https://raw.githubusercontent.com/storytold/craft-launcher/main/docs/screenshots/artcraft-launcher-design-grid-dark.png" alt="ArtCraft Launcher — the Craft App Suite grid" width="720">
+
+</div>
+
+**New here?** Install in under a minute: double-click `install-opencode-config.bat` (Windows) or run `./install-opencode-config.sh` (Linux), then run `opencode mcp list`. Every app installed on your machine shows green (`✓ connected`, 17 here). Apps not found on your machine are simply **omitted** from your config — no placeholder entries, no red failures. Install or build one and re-run the installer to include it. The installers trust no hardcoded path: they ask the OS where each CLI actually is and rewrite the entry to match (see [How the installer finds your apps](#how-the-installer-finds-your-apps)). Building the apps yourself? `-DeveloperBuildsOnly` / `--developer-builds-only` points MCP at your cargo builds instead of the installed ones (see [Developer builds](#developer-builds-cargo-checkouts-nightly)). Details in [troubleshooting](#troubleshooting).
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [What this is](#what-this-is)
+- [What's in this repo](#whats-in-this-repo)
+- [Quick start](#quick-start)
+- [Prerequisites](#prerequisites)
+- [How the installer finds your apps](#how-the-installer-finds-your-apps)
+- [Developer builds (cargo checkouts, nightly)](#developer-builds-cargo-checkouts-nightly)
+- [Compatibility matrix](#compatibility-matrix)
+- [App sources on GitHub](#app-sources-on-github)
+- [File access, simply explained](#file-access-simply-explained)
+- [Usage](#usage)
+- [Troubleshooting](#troubleshooting)
+- [References](#references)
+
+</details>
+
+| At a glance | |
+| --- | --- |
+| **Template** | `sample_opencode.json` — 17 installed apps (named *sample_* so OpenCode never loads it by accident) |
+| **Windows** | double-click `install-opencode-config.bat` |
+| **Linux** | `./install-opencode-config.sh` (needs `python3`) |
+| **Your config** | `%USERPROFILE%\.config\opencode\opencode.json` · `~/.config/opencode/opencode.json` |
+| **Discovery** | env override → `PATH` → launcher settings → registry/desktop → well-known roots → template |
+| **Not installed** | omitted entirely; install/build it and re-run to include it enabled |
 
 ---
 
 ## What this is
 
-OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `opencode.json` covering the **17 suite apps installed on the author machine** as OpenCode tools (apps that aren't installed aren't listed at all — see below), plus a one-click installer that merges them into your personal config, including only the ones found on your machine (with their discovered absolute paths) and omitting the rest.
+OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `sample_opencode.json` covering the **17 suite apps installed on the author machine** as OpenCode tools (apps that aren't installed aren't listed at all — see below), plus a one-click installer that merges them into your personal config, including only the ones found on your machine (with their discovered absolute paths) and omitting the rest.
 
 **Install — from template to your machine:**
 
 ```mermaid
 flowchart TB
-    TPL["opencode.json\n17 installed suite apps, 1-tab\ndefault-layout paths;\ninstallers rediscover per machine"]
+    TPL["sample_opencode.json\n17 installed suite apps, 1-tab\ndefault-layout paths;\ninstallers rediscover per machine"]
     BAT["install-opencode-config.bat\n(Windows)"]
     SH["install-opencode-config.sh\n(Linux)"]
-    PS1["merge-opencode-config.ps1\ndiscover exes, disable missing\nkeep blender + models, .bak first"]
+    PS1["merge-opencode-config.ps1\ndiscover exes, omit missing\nkeep blender + models, .bak first"]
     PY1["merge-opencode-config.sh\n(python3) same discovery"]
     GLB["global opencode.json\n17 enabled, missing omitted\n17 scanned on this machine"]
     TPL --> PS1
@@ -44,7 +77,7 @@ flowchart LR
     OC -- "stdio" --> ALLOW
     OC -- "stdio" --> MAIL
     OC -- "stdio" --> BARE
-    AUTO["automation roots\nword vector photo deck\npdf effect sound ani\ncad design fig = guessed"] --> Files
+    AUTO["automation roots\nword vector photo deck\npdf effect sound ani"] --> Files
     SHORT["short roots\ntexture material"] --> Files
     ALLOW["allow-path\nsolidcraft"] --> Files
     MAIL["files\nmailcraft --files"] --> Files
@@ -61,7 +94,7 @@ flowchart LR
     L --> FLAG["failed: unknown option\nwrong flags for that CLI"]
 ```
 
-In short: **OpenCode finds your apps** — not the other way around. Each entry in `opencode.json` tells OpenCode which executable to launch and which folders it may touch.
+In short: **OpenCode finds your apps** — not the other way around. Each entry in your global `opencode.json` tells OpenCode which executable to launch and which folders it may touch. (The repo's `sample_opencode.json` is never loaded by OpenCode — that naming is deliberate, so launching from this folder always uses your global config.)
 
 ---
 
@@ -69,7 +102,7 @@ In short: **OpenCode finds your apps** — not the other way around. Each entry 
 
 | File | What it does |
 | ---- | ------------ |
-| `opencode.json` | The template — the 17 ArtCraft servers installed on the author machine, each with its own sandbox flags and `"."` roots. Apps that are not installed (cadcraft, designcraft, figcraft, LoopCraft/StencilCraft nightlies without a CLI) are **not listed at all**: no placeholder entries. Install one, add its entry back (the mergers already know its metadata), and it will be discovered and included. Its `command[0]`s carry the **default Windows layout** (`C:\Program Files\<App>\<cli>.exe`) only as a fallback for direct project copies on default-layout machines: the installers ignore that guesswork, rediscover each CLI on your machine, and rewrite `command[0]` to the real path (see [discovery](#how-the-installer-finds-your-apps)). Prefer portable names? Replace a `command[0]` with the bare CLI name (`wordcraft-cli`) and the mergers handle it identically via `PATH`. |
+| `sample_opencode.json` | The template — the 17 ArtCraft servers installed on the author machine, each with its own sandbox flags and `"."` roots. Named `sample_*` on purpose: OpenCode only auto-loads files literally called `opencode.json`, so this template can never shadow your global config when you launch from this repo. Apps that are not installed (cadcraft, designcraft, figcraft, LoopCraft/StencilCraft nightlies without a CLI) are **not listed at all**: no placeholder entries. Install one, add its entry back (the mergers already know its metadata), and it will be discovered and included. Its `command[0]`s carry the **default Windows layout** (`C:\Program Files\<App>\<cli>.exe`) only as a fallback for direct project copies on default-layout machines: the installers ignore that guesswork, rediscover each CLI on your machine, and rewrite `command[0]` to the real path (see [discovery](#how-the-installer-finds-your-apps)). Prefer portable names? Replace a `command[0]` with the bare CLI name (`wordcraft-cli`) and the mergers handle it identically via `PATH`. |
 | `install-opencode-config.bat` | Windows one-click installer. Discovers installed apps, merges them into your global config, backs it up first, verifies with `opencode mcp list`, then asks whether to restart OpenCode now or leave it to you — and leaves its window open (`pause`) either way. Extra arguments are forwarded to the merger (e.g. `-DeveloperBuildsOnly`). |
 | `merge-opencode-config.ps1` | The Windows merge engine behind the `.bat`. Locates each CLI on this machine (progress printed per app), includes found servers enabled with the discovered path, omits not-found servers entirely (pruning stale entries from earlier merges), keeps everything else you already had. |
 | `install-opencode-config.sh` | Linux one-click installer (the `.sh` counterpart of the `.bat`). Same merge; needs `python3`. It does not kill/relaunch OpenCode — restart it yourself. Extra arguments are forwarded to the merger (e.g. `--developer-builds-only`). |
@@ -109,7 +142,7 @@ All JSON in this repo uses **1-tab indentation** as standard — including every
 
 (cadcraft, designcraft, figcraft, nightly_loopcraft and nightly_stencilcraft are not listed at all on this machine — they have no discoverable CLI here, so they are not in the template or your config.)
 
-Your existing setup is safe: the merger **keeps** entries it doesn't know about (like `blender`) and your `model` / `small_model` choices. It refreshes the ArtCraft servers it finds — with discovered absolute paths — and omits the ones it doesn't find (pruning stale entries an earlier merge may have left). Install or build one of those apps and re-run the installer: it is discovered, written into your global config enabled, and connects. If you launch OpenCode from inside this repo, the project `opencode.json` wins — delete that app's `disabled: true` line there too after installing it.
+Your existing setup is safe: the merger **keeps** entries it doesn't know about (like `blender`) and your `model` / `small_model` choices. It refreshes the ArtCraft servers it finds — with discovered absolute paths — and omits the ones it doesn't find (pruning stale entries an earlier merge may have left). Install or build one of those apps and re-run the installer: it is discovered, written into your global config enabled, and connects. Launching OpenCode from inside this repo is safe: the template is `sample_opencode.json`, which OpenCode does not load, so your global config is used.
 
 ### Option A (Linux) — one command
 
@@ -119,25 +152,25 @@ chmod +x install-opencode-config.sh merge-opencode-config.sh
 opencode mcp list
 ```
 
-Same flow as Windows: backs up `~/.config/opencode/opencode.json` (or `$XDG_CONFIG_HOME/opencode/opencode.json`), merges the template entries with the CLIs discovered on your machine, prints what was enabled/omitted, then runs `opencode mcp list`. It does **not** kill or relaunch a running OpenCode — restart it yourself so it re-reads the config. Requires `python3` on `PATH`. (Do not copy the template `opencode.json` into a project on Linux as-is: its paths are the Windows default layout — the installer rewrites them during discovery.)
+Same flow as Windows: backs up `~/.config/opencode/opencode.json` (or `$XDG_CONFIG_HOME/opencode/opencode.json`), merges the template entries with the CLIs discovered on your machine, prints what was enabled/omitted, then runs `opencode mcp list`. It does **not** kill or relaunch a running OpenCode — restart it yourself so it re-reads the config. Requires `python3` on `PATH`. (Do not copy the template `sample_opencode.json` into a project on Linux as-is: its paths are the Windows default layout — the installer rewrites them during discovery.)
 
 ### Option B — per project
 
-Copy `opencode.json` into your project folder (where you launch `opencode` from). Project config overrides global where they overlap. The template's paths are the default Windows layout, so a direct copy works as-is on a standard Windows install — on any other layout (custom launcher folder, per-user install, Linux, developer builds) run the installer instead so discovery bakes your real paths into the global config, or edit `command[0]` to bare CLI names and put the binaries on `PATH`.
+Copy `sample_opencode.json` into your project folder **as `opencode.json`** (OpenCode only loads files named exactly `opencode.json`). Project config overrides global where they overlap. The template's paths are the default Windows layout, so a direct copy works as-is on a standard Windows install — on any other layout (custom launcher folder, per-user install, Linux, developer builds) run the installer instead so discovery bakes your real paths into the global config, or edit `command[0]` to bare CLI names and put the binaries on `PATH`.
 
 ### Option C — manual merge
 
 ```bat
 rem Windows (PowerShell). Defaults work too: -Repo and -GlobalPath are optional.
-powershell -NoProfile -ExecutionPolicy Bypass -File merge-opencode-config.ps1 -Repo opencode.json -GlobalPath "%USERPROFILE%\.config\opencode\opencode.json"
+powershell -NoProfile -ExecutionPolicy Bypass -File merge-opencode-config.ps1 -Repo sample_opencode.json -GlobalPath "%USERPROFILE%\.config\opencode\opencode.json"
 powershell -NoProfile -ExecutionPolicy Bypass -File merge-opencode-config.ps1 -DiscoverOnly
 opencode mcp list
 ```
 
 ```sh
-# Linux. Defaults: repo = ./opencode.json, global = ~/.config/opencode/opencode.json
+# Linux. Defaults: repo = ./sample_opencode.json, global = ~/.config/opencode/opencode.json
 ./merge-opencode-config.sh --discover-only
-./merge-opencode-config.sh --repo opencode.json --global-path ~/.config/opencode/opencode.json
+./merge-opencode-config.sh --repo sample_opencode.json --global-path ~/.config/opencode/opencode.json
 opencode mcp list
 ```
 
@@ -146,7 +179,7 @@ opencode mcp list
 ## Prerequisites
 
 - **OpenCode installed and on `PATH`.** Check with `opencode --version` in a fresh terminal. If it works there but not in your editor, **restart the editor** so it picks up the new `PATH`.
-- **A supported OS.** Windows (global config at `%USERPROFILE%\.config\opencode\opencode.json`, installer: `.bat`/`.ps1`, needs Windows PowerShell 5.1+) or Linux (global config at `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json`, installer: `.sh`, needs `python3`). macOS users: the `.sh` merger's discovery is Linux-shaped; on macOS the template's bare names work if the CLIs are on `PATH`, or merge by hand — patches welcome.
+- **A supported OS.** Windows (global config at `%USERPROFILE%\.config\opencode\opencode.json`, installer: `.bat`/`.ps1`, needs Windows PowerShell 5.1+) or Linux (global config at `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json`, installer: `.sh`, needs `python3`). macOS users: the `.sh` merger's discovery is Linux-shaped but works there too (PATH, launcher settings, well-known roots); or put the CLIs on `PATH` and use bare names — patches welcome.
 - **ArtCraft apps installed anywhere, or built from source.** No install location is assumed — the installer discovers each CLI on your machine (next section), including custom folders chosen in the ArtCraft Launcher, per-user installs, and the suite subfolder layout. The template lists only the 17 suite apps installed on the author machine. `CADCraft`, `DesignCraft`, `FigCraft`, `LoopCraft` and `StencilCraft` have no discoverable CLI here (LoopCraft and StencilCraft exist only as launcher nightlies, and the LoopCraft nightly portable zip ships the GUI binary only, no `loopcraft-cli`, so there is nothing for MCP to launch yet), so they are not in the template or your config at all. Install one (or build its CLI), add its entry back to the template, and the installers will discover and include it. The rule everywhere is: **not installed/found → not listed; found on this machine → included enabled automatically** on the next installer run. If you build the apps yourself, use the [developer-builds mode](#developer-builds-cargo-checkouts-nightly) instead.
 
 ---
@@ -164,14 +197,41 @@ The template's `command[0]`s (`C:\Program Files\WordCraft\wordcraft-cli.exe`, �
 | 5 | Well-known roots: `%ProgramFiles%`, `%ProgramFiles(x86)%`, `%LOCALAPPDATA%\Programs` — each probed as `<root>\<App>\`, `<root>\ArtCraft\<App>\` and with the launcher's app id | Well-known roots: `/usr/bin`, `/usr/local/bin`, `~/.local/bin`, `/opt\<App>\`, `~/Applications` (AppImages), and the launcher Flatpak sandbox folder |
 | 6 | The template's own `command[0]` if it is an absolute path that exists (legacy/custom templates keep working) | same |
 
+```mermaid
+flowchart TB
+    S["template server<br/><b>wordcraft-cli</b>"] --> A{"ARTCRAFT_WORDCRAFT_CLI<br/>env override?"}
+    A -- found --> F["enabled<br/>absolute path written"]
+    A -- no --> B{"on PATH?"}
+    B -- found --> F
+    B -- no --> C{"ArtCraft Launcher<br/>app.ron folder?"}
+    C -- found --> F
+    C -- no --> D{"registry / .desktop<br/>entries?"}
+    D -- found --> F
+    D -- no --> E{"well-known roots<br/>Program Files · /usr/bin · /opt?"}
+    E -- found --> F
+    E -- no --> G{"template path<br/>exists?"}
+    G -- found --> F
+    G -- no --> O["omitted<br/>not in your config"]
+```
+
 Consequences worth knowing:
 
 - **Custom install folders are respected.** If you set a default or per-app install folder in the ArtCraft Launcher (Settings → install folder), the launcher stores it in its settings file (`%APPDATA%\ai.storyteller.artcraft-launcher\data\app.ron` on Windows, `~/.config/ai.storyteller.artcraft-launcher/data/app.ron` on Linux, as `install_locations:(root:…, per_app:{…})`). The installers read exactly that, so apps installed to e.g. `E:\Software\WordCraft\` via the launcher are found there — no path editing needed.
-- **Layout differences stop mattering.** AniCraft inside the suite folder (`C:\Program Files\ArtCraft\AniCraft\`), per-app folders (`C:\Program Files\WordCraft\`), per-user installs (`%LOCALAPPDATA%\Programs\…`), and Linux `.deb`/AppImage installs are all just candidates; whichever exists on your machine is used and printed (`Resolved … (source) -> path`).
+- **Layout differences stop mattering.** AniCraft inside the suite folder (`C:\Program Files\ArtCraft\AniCraft\`), per-app folders (`C:\Program Files\WordCraft\`), per-user installs (`%LOCALAPPDATA%\Programs\…`), and Linux `.deb`/AppImage installs are all just candidates; whichever exists on your machine is used and printed (per-app block: name, then indented `found: <path> (<source>)`).
 - **Moved or reinstalled an app?** Re-run the installer; it re-discovers and rewrites `command[0]`.
 - **Not found = omitted.** A server whose CLI is not discovered is left out of your global config entirely (an entry an earlier merge wrote for it is pruned). Install the app (or build it, below) and re-run to include it, enabled, with its discovered absolute path.
 - **`nightly_*` servers are separate.** `nightly_loopcraft` / `nightly_stencilcraft` only ever resolve from nightly folders, dev builds, `PATH` or their env override — never from a stable install — and are otherwise omitted like everything else (see [Developer builds](#developer-builds-cargo-checkouts-nightly)).
 - **See what would happen first:** `-DiscoverOnly` (Windows) / `--discover-only` (Linux) prints `server → source → path` for every template server and exits without touching your config (no backup, no write).
+
+What the merge does to your existing global config:
+
+| Global config content | Merge behaviour |
+| --- | --- |
+| Your own servers (`blender`, …), `model` / `small_model`, plugins | **kept untouched** |
+| Template servers found on this machine | added/refreshed, **enabled**, discovered absolute path |
+| Template servers **not** found | **omitted** (stale entry from an earlier merge is pruned) |
+| Unknown/non-probeable commands (`cmd`, `uvx`, …) | kept enabled as-is |
+| Pre-existing file | timestamped `.bak` written before any write |
 
 Per-server override for stubborn cases (wins over all discovery when the file exists):
 
@@ -194,6 +254,19 @@ If you build the Craft apps from source — or run the launcher's nightly/pre-re
 | `-DeveloperBuilds` / `--developer-builds` | Also probe developer builds; a found dev build **wins over** the installed build. |
 | `-DeveloperBuildsOnly` / `--developer-builds-only` | **Only developer builds** are considered (plus the env override and `PATH`, which are explicit machine config); installed builds are ignored entirely. Use this when you want MCP backed exclusively by your checkouts. |
 | `-DevRoots <dir…>` / `--dev-roots <dir>` | Extra roots to probe (repeatable on Linux; `;`-separated list accepted from the `ARTCRAFT_DEV_ROOTS` environment variable on both). The `.bat`/`.sh` installers forward these flags, e.g. `install-opencode-config.bat -DeveloperBuildsOnly -DevRoots C:\src` or `./install-opencode-config.sh --developer-builds-only --dev-roots ~/src`. |
+
+```mermaid
+flowchart LR
+    subgraph DEF["default — installed only"]
+        D1["env → PATH → launcher/registry → roots"] --> D2["dev builds: never probed"]
+    end
+    subgraph PREF["-DeveloperBuilds"]
+        P1["env → cargo dev builds"] --> P2["then PATH → installed fallback"]
+    end
+    subgraph ONLY["-DeveloperBuildsOnly"]
+        O1["env → cargo dev builds"] --> O2["then PATH · installed ignored"]
+    end
+```
 
 For each root, these layouts are probed in order (`release` always before `debug`): the binary directly in the root, under `target\release\` / `target\debug\`, under `src-tauri\target\…`, and the same shapes below a per-app checkout folder named by launcher id or display name (`<root>\wordcraft\target\release\wordcraft-cli.exe`, `<root>\WordCraft\target\…`). With no explicit roots, `$CARGO_TARGET_DIR` (or `%CARGO_TARGET_DIR%`) and the conventional checkout parents under your profile are probed (`~/source/repos`, `~/src`, `~/repos`, `~/projects`, plus `~/Documents/GitHub` on Windows). On Windows the launcher's nightly/pre-release installs (`%LOCALAPPDATA%\ArtCraft Launcher\pre-release\v1\apps\<app>\`, `%LOCALAPPDATA%\ArtCraft\Nightly\<app>\`, `%LOCALAPPDATA%\ArtCraft\versions\<app>\…`) also count as developer builds.
 
@@ -223,7 +296,14 @@ cargo build --release --bin wordcraft-cli
 
 (Apps that ship a `mcp.bat`/`mcp.sh`-style launcher instead run `cargo run --release --bin <cli> -- mcp …` directly; that also works standalone, but the installers here always register the built binary so OpenCode can spawn it without cargo in the loop.)
 
-Environment equivalents: `ARTCRAFT_DEV_BUILDS=1`, `ARTCRAFT_DEV_BUILDS_ONLY=1`, `ARTCRAFT_DEV_ROOTS` (`;`-separated on Windows, `:`-separated — `os.pathsep` — on Linux).
+Environment equivalents for the switches above:
+
+| Variable | Effect |
+| --- | --- |
+| `ARTCRAFT_DEV_BUILDS=1` | same as `-DeveloperBuilds` / `--developer-builds` |
+| `ARTCRAFT_DEV_BUILDS_ONLY=1` | same as `-DeveloperBuildsOnly` / `--developer-builds-only` |
+| `ARTCRAFT_DEV_ROOTS=…` | dev roots to probe (`;`-separated on Windows, `:`-separated — `os.pathsep` — on Linux) |
+| `ARTCRAFT_<SERVER>_CLI=…` | explicit CLI path for one server; wins over all discovery when the file exists |
 
 ---
 

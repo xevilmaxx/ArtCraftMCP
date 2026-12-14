@@ -32,7 +32,7 @@ rem =====================================================================
 rem
 rem ============================================================
 rem  ArtCraftMCP - install-opencode-config.bat
-rem  Merges this repo's opencode.json into the current user's
+rem  Merges this repo's sample_opencode.json into the current user's
 rem  global OpenCode config. At the end it verifies with
 rem  "opencode mcp list", then ASKs whether to restart OpenCode now or
 rem  leave it to you - and pauses, so the window stays open to read.
@@ -40,7 +40,7 @@ rem  All extra arguments are forwarded to merge-opencode-config.ps1
 rem  (e.g. -DeveloperBuildsOnly, -DevRoots C:\src, -DiscoverOnly).
 rem  Do NOT pass -Repo / -GlobalPath yourself; this .bat sets them.
 rem
-rem  Source : opencode.json next to this .bat ("." roots; its paths are
+rem  Source : sample_opencode.json next to this .bat ("." roots; its paths are
 rem           only the default layout - this script rediscovers each CLI)
 rem  Target : %USERPROFILE%\.config\opencode\opencode.json
 rem           (OpenCode global config on Windows)
@@ -61,14 +61,14 @@ rem      you pass -DeveloperBuilds / -DeveloperBuildsOnly (see README)
 rem ============================================================
 
 set "SRC_DIR=%~dp0"
-set "SRC_FILE=%SRC_DIR%opencode.json"
+set "SRC_FILE=%SRC_DIR%sample_opencode.json"
 set "DST_DIR=%USERPROFILE%\.config\opencode"
 set "DST_FILE=%DST_DIR%\opencode.json"
 
 echo [1/4] Checking source config...
 if not exist "%SRC_FILE%" (
   echo ERROR: Source not found: "%SRC_FILE%"
-  echo Put this .bat next to opencode.json from the ArtCraftMCP repo.
+  echo Put this .bat next to sample_opencode.json from the ArtCraftMCP repo.
   pause
   exit /b 1
 )

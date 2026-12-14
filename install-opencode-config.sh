@@ -16,12 +16,12 @@
 #
 # ============================================================
 #  ArtCraftMCP - install-opencode-config.sh (Linux)
-#  Merges this repo's opencode.json into the current user's
+#  Merges this repo's sample_opencode.json into the current user's
 #  global OpenCode config. Counterpart of install-opencode-config.bat;
 #  all extra arguments are forwarded to merge-opencode-config.sh
 #  (e.g. --developer-builds-only, --dev-roots DIR, --discover-only).
 #
-#  Source : opencode.json next to this script ("." roots; its paths are
+#  Source : sample_opencode.json next to this script ("." roots; its paths are
 #           only the Windows default layout - discovery rediscovers each CLI)
 #  Target : ${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json
 #
@@ -45,7 +45,7 @@
 set -uo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_FILE="$SRC_DIR/opencode.json"
+SRC_FILE="$SRC_DIR/sample_opencode.json"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DST_DIR="$CONFIG_HOME/opencode"
 DST_FILE="$DST_DIR/opencode.json"
@@ -53,7 +53,7 @@ DST_FILE="$DST_DIR/opencode.json"
 echo "[1/4] Checking source config..."
 if [ ! -f "$SRC_FILE" ]; then
   echo "ERROR: Source not found: $SRC_FILE"
-  echo "Put this script next to opencode.json from the ArtCraftMCP repo."
+  echo "Put this script next to sample_opencode.json from the ArtCraftMCP repo."
   exit 1
 fi
 echo "  Found: $SRC_FILE"

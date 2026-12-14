@@ -56,7 +56,7 @@
 # When their CLI is found they are included enabled; otherwise omitted.
 #
 # Usage:
-#   merge-opencode-config.ps1 [-Repo <repo\opencode.json>]
+#   merge-opencode-config.ps1 [-Repo <repo\sample_opencode.json>]
 #                             [-GlobalPath <%USERPROFILE%\.config\opencode\opencode.json>]
 #                             [-DeveloperBuilds|-DeveloperBuildsOnly] [-DevRoots <dir>...]
 #                             [-DiscoverOnly]
@@ -76,8 +76,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if (-not $Repo) {
-  if ($PSScriptRoot) { $Repo = Join-Path $PSScriptRoot 'opencode.json' }
-  else { $Repo = 'opencode.json' }
+  if ($PSScriptRoot) { $Repo = Join-Path $PSScriptRoot 'sample_opencode.json' }
+  else { $Repo = 'sample_opencode.json' }
 }
 if (-not $GlobalPath) {
   $GlobalPath = Join-Path $HOME '.config\opencode\opencode.json'
