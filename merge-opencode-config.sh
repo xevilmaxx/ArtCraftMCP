@@ -162,6 +162,7 @@ SUITE = {
     "anicraft":      dict(cli="anicraft-cli",      gui="anicraft",      launcher_id="anicraft",     display="AniCraft"),
     "loopcraft":     dict(cli="loopcraft-cli",     gui="loopcraft",     launcher_id="loopcraft",    display="LoopCraft"),
     "stencilcraft":  dict(cli="stencilcraft-cli",  gui="stencilcraft",  launcher_id="stencilcraft", display="StencilCraft"),
+    "notecraft":     dict(cli="notecraft-cli",     gui="notecraft",     launcher_id="notecraft",    display="NoteCraft"),
 }
 
 def is_executable(path):

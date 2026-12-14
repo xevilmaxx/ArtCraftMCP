@@ -6,7 +6,7 @@
 [![Linux](https://img.shields.io/badge/Linux-%E2%80%93-blue)](https://github.com/storytold)
 [![OpenCode](https://img.shields.io/badge/OpenCode-MCP_Client-purple)](https://opencode.ai/docs/mcp-servers/)
 [![Config](https://img.shields.io/badge/config-1--tab_indent-green)]()
-[![Servers](https://img.shields.io/badge/servers-16_in_template-brightgreen)]()
+[![Servers](https://img.shields.io/badge/servers-17_in_template-brightgreen)]()
 
 **New here?** Install in under a minute: double-click `install-opencode-config.bat` (Windows) or run `./install-opencode-config.sh` (Linux), then run `opencode mcp list`. Every app installed on your machine shows green (`✓ connected`, 16 here). Apps not found on your machine are simply **omitted** from your config — no placeholder entries, no red failures. Install or build one and re-run the installer to include it. The installers trust no hardcoded path: they ask the OS where each CLI actually is and rewrite the entry to match (see [How the installer finds your apps](#how-the-installer-finds-your-apps)). Building the apps yourself? `-DeveloperBuildsOnly` / `--developer-builds-only` points MCP at your cargo builds instead of the installed ones (see [Developer builds](#developer-builds-cargo-checkouts-nightly)). Details in [troubleshooting](#troubleshooting).
 
@@ -14,18 +14,18 @@
 
 ## What this is
 
-OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `opencode.json` covering the **16 suite apps installed on the author machine** as OpenCode tools (apps that aren't installed aren't listed at all — see below), plus a one-click installer that merges them into your personal config, including only the ones found on your machine (with their discovered absolute paths) and omitting the rest.
+OpenCode is an AI coding agent. ArtCraft apps (WordCraft, VectorCraft, SolidCraft…) each ship a headless CLI that can act as a **Model Context Protocol (MCP) server**. This repo wires them together: one portable `opencode.json` covering the **17 suite apps installed on the author machine** as OpenCode tools (apps that aren't installed aren't listed at all — see below), plus a one-click installer that merges them into your personal config, including only the ones found on your machine (with their discovered absolute paths) and omitting the rest.
 
 **Install — from template to your machine:**
 
 ```mermaid
 flowchart TB
-    TPL["opencode.json\n16 installed suite apps, 1-tab\ndefault-layout paths;\ninstallers rediscover per machine"]
+    TPL["opencode.json\n17 installed suite apps, 1-tab\ndefault-layout paths;\ninstallers rediscover per machine"]
     BAT["install-opencode-config.bat\n(Windows)"]
     SH["install-opencode-config.sh\n(Linux)"]
     PS1["merge-opencode-config.ps1\ndiscover exes, disable missing\nkeep blender + models, .bak first"]
     PY1["merge-opencode-config.sh\n(python3) same discovery"]
-    GLB["global opencode.json\n16 enabled, missing omitted\n16 scanned on this machine"]
+    GLB["global opencode.json\n17 enabled, missing omitted\n17 scanned on this machine"]
     TPL --> PS1
     BAT --> PS1
     TPL --> PY1
@@ -69,7 +69,7 @@ In short: **OpenCode finds your apps** — not the other way around. Each entry 
 
 | File | What it does |
 | ---- | ------------ |
-| `opencode.json` | The template — the 16 ArtCraft servers installed on the author machine, each with its own sandbox flags and `"."` roots. Apps that are not installed (cadcraft, designcraft, figcraft, LoopCraft/StencilCraft nightlies without a CLI) are **not listed at all**: no placeholder entries. Install one, add its entry back (the mergers already know its metadata), and it will be discovered and included. Its `command[0]`s carry the **default Windows layout** (`C:\Program Files\<App>\<cli>.exe`) only as a fallback for direct project copies on default-layout machines: the installers ignore that guesswork, rediscover each CLI on your machine, and rewrite `command[0]` to the real path (see [discovery](#how-the-installer-finds-your-apps)). Prefer portable names? Replace a `command[0]` with the bare CLI name (`wordcraft-cli`) and the mergers handle it identically via `PATH`. |
+| `opencode.json` | The template — the 17 ArtCraft servers installed on the author machine, each with its own sandbox flags and `"."` roots. Apps that are not installed (cadcraft, designcraft, figcraft, LoopCraft/StencilCraft nightlies without a CLI) are **not listed at all**: no placeholder entries. Install one, add its entry back (the mergers already know its metadata), and it will be discovered and included. Its `command[0]`s carry the **default Windows layout** (`C:\Program Files\<App>\<cli>.exe`) only as a fallback for direct project copies on default-layout machines: the installers ignore that guesswork, rediscover each CLI on your machine, and rewrite `command[0]` to the real path (see [discovery](#how-the-installer-finds-your-apps)). Prefer portable names? Replace a `command[0]` with the bare CLI name (`wordcraft-cli`) and the mergers handle it identically via `PATH`. |
 | `install-opencode-config.bat` | Windows one-click installer. Discovers installed apps, merges them into your global config, backs it up first, verifies with `opencode mcp list`, then asks whether to restart OpenCode now or leave it to you — and leaves its window open (`pause`) either way. Extra arguments are forwarded to the merger (e.g. `-DeveloperBuildsOnly`). |
 | `merge-opencode-config.ps1` | The Windows merge engine behind the `.bat`. Locates each CLI on this machine (progress printed per app), includes found servers enabled with the discovered path, omits not-found servers entirely (pruning stale entries from earlier merges), keeps everything else you already had. |
 | `install-opencode-config.sh` | Linux one-click installer (the `.sh` counterpart of the `.bat`). Same merge; needs `python3`. It does not kill/relaunch OpenCode — restart it yourself. Extra arguments are forwarded to the merger (e.g. `--developer-builds-only`). |
@@ -84,7 +84,7 @@ All JSON in this repo uses **1-tab indentation** as standard — including every
 ### Option A — one click (recommended)
 
 1. Double-click **`install-opencode-config.bat`**.
-2. It backs up your current global config (`opencode.json.<date>.bak`), scans for the 16 template apps — printing a loader line per app while it searches, then a result block (name, indented found path, blank line) so the step never looks frozen — writes the ones found here into your config enabled (all 16 here), omits any it cannot find, verifies with `opencode mcp list`, then asks if you want OpenCode restarted now or later (the window stays open either way).
+2. It backs up your current global config (`opencode.json.<date>.bak`), scans for the 17 template apps — printing a loader line per app while it searches, then a result block (name, indented found path, blank line) so the step never looks frozen — writes the ones found here into your config enabled (all 17 here), omits any it cannot find, verifies with `opencode mcp list`, then asks if you want OpenCode restarted now or later (the window stays open either way).
 3. Run `opencode mcp list` — every installed app should be green; apps not found on this machine are omitted, not listed:
 
 ```text
@@ -97,6 +97,7 @@ All JSON in this repo uses **1-tab indentation** as standard — including every
 ✓ lightcraft      connected
 ✓ mailcraft       connected
 ✓ materialcraft   connected
+✓ notecraft      connected
 ✓ pdfcraft       connected
 ✓ photocraft     connected
 ✓ solidcraft     connected
@@ -146,7 +147,7 @@ opencode mcp list
 
 - **OpenCode installed and on `PATH`.** Check with `opencode --version` in a fresh terminal. If it works there but not in your editor, **restart the editor** so it picks up the new `PATH`.
 - **A supported OS.** Windows (global config at `%USERPROFILE%\.config\opencode\opencode.json`, installer: `.bat`/`.ps1`, needs Windows PowerShell 5.1+) or Linux (global config at `${XDG_CONFIG_HOME:-~/.config}/opencode/opencode.json`, installer: `.sh`, needs `python3`). macOS users: the `.sh` merger's discovery is Linux-shaped; on macOS the template's bare names work if the CLIs are on `PATH`, or merge by hand — patches welcome.
-- **ArtCraft apps installed anywhere, or built from source.** No install location is assumed — the installer discovers each CLI on your machine (next section), including custom folders chosen in the ArtCraft Launcher, per-user installs, and the suite subfolder layout. The template lists only the 16 suite apps installed on the author machine. `CADCraft`, `DesignCraft`, `FigCraft`, `LoopCraft` and `StencilCraft` have no discoverable CLI here (LoopCraft and StencilCraft exist only as launcher nightlies, and the LoopCraft nightly portable zip ships the GUI binary only, no `loopcraft-cli`, so there is nothing for MCP to launch yet), so they are not in the template or your config at all. Install one (or build its CLI), add its entry back to the template, and the installers will discover and include it. The rule everywhere is: **not installed/found → not listed; found on this machine → included enabled automatically** on the next installer run. If you build the apps yourself, use the [developer-builds mode](#developer-builds-cargo-checkouts-nightly) instead.
+- **ArtCraft apps installed anywhere, or built from source.** No install location is assumed — the installer discovers each CLI on your machine (next section), including custom folders chosen in the ArtCraft Launcher, per-user installs, and the suite subfolder layout. The template lists only the 17 suite apps installed on the author machine. `CADCraft`, `DesignCraft`, `FigCraft`, `LoopCraft` and `StencilCraft` have no discoverable CLI here (LoopCraft and StencilCraft exist only as launcher nightlies, and the LoopCraft nightly portable zip ships the GUI binary only, no `loopcraft-cli`, so there is nothing for MCP to launch yet), so they are not in the template or your config at all. Install one (or build its CLI), add its entry back to the template, and the installers will discover and include it. The rule everywhere is: **not installed/found → not listed; found on this machine → included enabled automatically** on the next installer run. If you build the apps yourself, use the [developer-builds mode](#developer-builds-cargo-checkouts-nightly) instead.
 
 ---
 
@@ -228,7 +229,7 @@ Environment equivalents: `ARTCRAFT_DEV_BUILDS=1`, `ARTCRAFT_DEV_BUILDS_ONLY=1`, 
 
 ## Compatibility matrix
 
-Every ArtCraft CLI exposes `mcp`, but each one guards file access with **different flags**. Using the wrong flag is the #1 cause of `✗ failed` lines — the 16 template entries below were verified against that exe's real `mcp --help` output plus a spawn probe; the rows for apps not currently in the template (cadcraft/designcraft/figcraft, and the nightly_-only nightly_loopcraft/nightly_stencilcraft) are kept as reference for when you install one and add its entry back — their flag forms are best guesses/upstream-doc forms, unprobed here because no such CLI exists on this machine.
+Every ArtCraft CLI exposes `mcp`, but each one guards file access with **different flags**. Using the wrong flag is the #1 cause of `✗ failed` lines — the 17 template entries below were verified against that exe's real `mcp --help` output plus spawn/MCP-handshake probes; the rows for apps not currently in the template (cadcraft/designcraft/figcraft, and the nightly_-only nightly_loopcraft/nightly_stencilcraft) are kept as reference for when you install one and add its entry back — their flag forms are best guesses/upstream-doc forms, unprobed here because no such CLI exists on this machine.
 
 | App | Command tail | Flag family |
 | --- | ------------ | ----------- |
@@ -253,6 +254,7 @@ Every ArtCraft CLI exposes `mcp`, but each one guards file access with **differe
 | anicraft | `mcp --automation-read-root . --automation-write-root .` | automation roots — **both required**; bare `mcp` exits with code 2 |
 | nightly_loopcraft | `mcp` | bare — nightly-only app (`loopcraft-cli mcp` per upstream README); no root flags documented. The nightly portable zip currently ships the GUI binary only, with no `loopcraft-cli` to launch |
 | nightly_stencilcraft | `mcp` | bare — nightly-only app (`stencilcraft-cli mcp` stdio per upstream `docs/mcp.md`; optional `--control <port>` bridge to the GUI, not passed here); no root flags documented |
+| notecraft | `mcp` | bare — community app (`notecraft-cli mcp` stdio; verified locally against v0.0.34: `initialize` + `tools/list` → 10 tools; optional `--connect`/`--notebooks`, not passed); no root flags needed |
 
 Those three are not in the template right now (not installed here — add an entry when you install one). If you install one, confirm its flags first with `<cli> mcp --help`, add its entry to the template with the flags above (correct them if they differ), then re-run the installer to include it in your global config with the discovered path. (`solvecraft-cli.exe` exists on disk but prints "deprecated, use solidcraft-cli", so it has no entry.)
 
@@ -287,6 +289,7 @@ Almost everything official lives under [@storytold](https://github.com/storytold
 | anicraft | [storytold/anicraft](https://github.com/storytold/anicraft) | [#issues](https://github.com/storytold/anicraft/issues) |
 | nightly_loopcraft | [storytold/loopcraft](https://github.com/storytold/loopcraft) | [#issues](https://github.com/storytold/loopcraft/issues) |
 | nightly_stencilcraft | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | [#issues](https://github.com/storytold/stencilcraft/issues) |
+| notecraft | [AlienTechSoftware/notecraft](https://github.com/AlienTechSoftware/notecraft) (community app) | [#issues](https://github.com/AlienTechSoftware/notecraft/issues) |
 
 Also useful: [storytold/artcraft](https://github.com/storytold/artcraft) (the AI studio) and [storytold/craft-launcher](https://github.com/storytold/craft-launcher) (the app launcher). Found a wrong flag or a new app release that changed the CLI? Open an issue in the app's repo above, or in [this repo](https://github.com/xevilmaxx/ArtCraftMCP/issues).
 
@@ -417,4 +420,4 @@ That was the old installer, which **overwrote** the global file. The current one
 
 - OpenCode config & precedence (`~/.config/opencode/opencode.json`, project `opencode.json`, `OPENCODE_CONFIG` overrides) — [opencode.ai/docs/config](https://opencode.ai/docs/config/)
 - MCP servers (`type: local` + `command`, optional `cwd` / `environment` / `timeout`) — [opencode.ai/docs/mcp-servers](https://opencode.ai/docs/mcp-servers/)
-- The `--allow-path`-everywhere claim from an earlier AI troubleshooting thread is **wrong** — the 16 template entries in the [matrix](#compatibility-matrix) were verified exe-by-exe (cadcraft/designcraft/figcraft, not currently in the template, use the most common flag family as a guess, and the nightly_loopcraft/nightly_stencilcraft bare `mcp` forms come from their upstream docs — the LoopCraft nightly zip ships no CLI to probe), and `opencode mcp list` reports every installed server connected, with not-installed apps absent from the config entirely.
+- The `--allow-path`-everywhere claim from an earlier AI troubleshooting thread is **wrong** — the 17 template entries in the [matrix](#compatibility-matrix) were verified exe-by-exe (cadcraft/designcraft/figcraft, not currently in the template, use the most common flag family as a guess, and the nightly_loopcraft/nightly_stencilcraft bare `mcp` forms come from their upstream docs — the LoopCraft nightly zip ships no CLI to probe), and `opencode mcp list` reports every installed server connected, with not-installed apps absent from the config entirely.

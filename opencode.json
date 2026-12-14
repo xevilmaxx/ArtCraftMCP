@@ -142,6 +142,13 @@
 					"mailbox"
 				]
 			},
+			"notecraft": {
+				"type": "local",
+				"command": [
+					"C:\\Program Files\\NoteCraft\\notecraft-cli.exe",
+					"mcp"
+				]
+			},
 			"craftanything": {
 				"type": "local",
 				"command": [

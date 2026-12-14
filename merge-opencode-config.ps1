@@ -129,6 +129,7 @@ $suite = @{
   'anicraft'      = @{ Cli = 'anicraft-cli';      Gui = 'anicraft';      LauncherId = 'anicraft';     Display = 'AniCraft' }
   'loopcraft'     = @{ Cli = 'loopcraft-cli';     Gui = 'loopcraft';     LauncherId = 'loopcraft';    Display = 'LoopCraft' }
   'stencilcraft'  = @{ Cli = 'stencilcraft-cli';  Gui = 'stencilcraft';  LauncherId = 'stencilcraft'; Display = 'StencilCraft' }
+  'notecraft'     = @{ Cli = 'notecraft-cli';     Gui = 'notecraft';     LauncherId = 'notecraft';    Display = 'NoteCraft' }
 }
 
 function ConvertFrom-RonEscaped([string]$s) {
