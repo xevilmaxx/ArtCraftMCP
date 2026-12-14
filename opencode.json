@@ -149,42 +149,6 @@
 					"mcp"
 				]
 			},
-			"cadcraft": {
-				"type": "local",
-				"command": [
-					"C:\\Program Files\\CADCraft\\cadcraft-cli.exe",
-					"mcp",
-					"--automation-read-root",
-					".",
-					"--automation-write-root",
-					"."
-				],
-				"disabled": true
-			},
-			"designcraft": {
-				"type": "local",
-				"command": [
-					"C:\\Program Files\\DesignCraft\\designcraft-cli.exe",
-					"mcp",
-					"--automation-read-root",
-					".",
-					"--automation-write-root",
-					"."
-				],
-				"disabled": true
-			},
-			"figcraft": {
-				"type": "local",
-				"command": [
-					"C:\\Program Files\\FigCraft\\figcraft-cli.exe",
-					"mcp",
-					"--automation-read-root",
-					".",
-					"--automation-write-root",
-					"."
-				],
-				"disabled": true
-			},
 			"anicraft": {
 				"type": "local",
 				"command": [

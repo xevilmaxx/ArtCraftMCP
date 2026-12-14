@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Shell scripts must stay LF or they break on Linux
+*.sh text eol=lf
+# Batch files must stay CRLF or cmd.exe misparses multi-line blocks
+*.bat text eol=crlf
